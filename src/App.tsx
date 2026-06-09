@@ -1,61 +1,75 @@
-import {useState} from 'react';
+import { useState } from 'react';
 import Message from './components/Message';
-import { faker } from "@faker-js/faker";
 import './App.css';
 
 const App = () => {
     const [messages, setMessages] = useState([]);
 
-    return <>
-        <h1>
-            Chatroom
-        </h1>
+    const handleSubmit = (event) => {
+        event.preventDefault();
 
-        {
-            messages.map(
-                ({text, name, timestamp}, index) =>
+        const userName = event.target.username.value.trim();
+        const newMessage = event.target.incoming_text.value.trim();
+
+        if (!newMessage) return;
+
+        setMessages([
+            ...messages,
+            {
+                text: newMessage,
+                name: userName || 'Anonymous',
+                timestamp: new Date(),
+            },
+        ]);
+
+        event.target.incoming_text.value = '';
+    };
+
+    return (
+        <>
+            <h1>Chatroom</h1>
+
+            <div className="message-list">
+                {messages.map(({ text, name, timestamp }, index) => (
                     <Message
                         key={index}
                         text={text}
                         name={name}
                         timestamp={timestamp}
                     />
-                )
-        }
+                ))}
+            </div>
 
-        <form onSubmit={(event) => {
-            event.preventDefault();
+            <form onSubmit={handleSubmit}>
+                <div style={{ marginBottom: '10px' }}>
+                    <label htmlFor="username">
+                        Enter your name:
+                    </label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Your name"
+                    />
+                    <button type="submit">
+                        Enter
+                    </button>
+                </div>
 
-            <label> Enter your name: 
-                <input type='text' name='name' id='name' />
-            </label>
-            // determine what the new message is
-            const new_message = event.target.incoming_text.value;
-
-            // generate a fake name for this particular message
-            // const name = faker.person.fullName();
-
-            // add the new message to the message state
-            // @ts-expect-error
-            setMessages([...messages,
-            // @ts-expect-error
-                {
-                    text: new_message,
-                    name: name, 
-                    timestamp: new Date()
-                }
-            ]);
-
-            // note: this is not best practice in react but it works for now
-            // @ts-expect-error
-            document.getElementById('incoming_text').value = '';
-        }}>
-            <input name='incoming_text' id='incoming_text' />
-            <button type='submit'>
-                send
-            </button>
-        </form>
-    </>;
-}
+                <div>
+                    <input
+                        type="text"
+                        id="incoming_text"
+                        name="incoming_text"
+                        placeholder="Type your message here"
+                    />
+                    <button type="submit">
+                        Send
+                    </button>
+                </div>
+            </form>
+        </>
+    );
+};
 
 export default App;
